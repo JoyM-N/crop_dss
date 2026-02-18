@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crop Recommendation DSS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Crop Selection Decision Support System</h2>
+
+    <form action="/predict" method="POST" class="card p-4 shadow">
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label>Nitrogen</label>
+                <input type="number" step="any" name="N" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Phosphorus</label>
+                <input type="number" step="any" name="P" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Potassium</label>
+                <input type="number" step="any" name="K" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Temperature</label>
+                <input type="number" step="any" name="temperature" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Humidity</label>
+                <input type="number" step="any" name="humidity" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>pH</label>
+                <input type="number" step="any" name="ph" class="form-control" required>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label>Rainfall</label>
+                <input type="number" step="any" name="rainfall" class="form-control" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-3">Get Recommendation</button>
+        <a href="/dashboard" class="btn btn-secondary mt-3">View Dashboard</a>
+
+    </form>
+</div>
+
+</body>
+</html>
