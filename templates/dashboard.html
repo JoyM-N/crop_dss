@@ -1,37 +1,438 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>CropSense — History</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --soil: #2c1a0e;
+            --bark: #3d2b1a;
+            --moss: #3a5a2e;
+            --leaf: #5a8a3e;
+            --sprout: #8ab84a;
+            --wheat: #d4a843;
+            --cream: #f5efe3;
+            --fog: #e8dfd0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--soil);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.35;
+        }
+
+        /* Top bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: sticky;
+            top: 0;
+            background: rgba(44, 26, 14, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 50;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            width: 34px;
+            height: 34px;
+            background: var(--moss);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title {
+            font-size: 13px;
+            color: rgba(245, 239, 227, 0.5);
+            font-weight: 400;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, var(--moss), var(--leaf));
+            color: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 9px 18px;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 12px rgba(58, 90, 46, 0.3);
+        }
+
+        .btn-back:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 18px rgba(58, 90, 46, 0.5);
+        }
+
+        /* Page content */
+        .main {
+            padding: 40px 40px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--sprout);
+            margin-bottom: 8px;
+        }
+
+        .big-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--cream);
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            padding: 20px 22px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: rgba(245, 239, 227, 0.4);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--cream);
+        }
+
+        .stat-value span {
+            font-size: 14px;
+            color: var(--sprout);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 400;
+        }
+
+        /* Table */
+        .table-wrap {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        th {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(245, 239, 227, 0.35);
+            padding: 16px 24px;
+            text-align: left;
+        }
+
+        tbody tr {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.15s;
+            animation: rowIn 0.4s ease both;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        @keyframes rowIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        td {
+            padding: 16px 24px;
+            font-size: 14px;
+            color: rgba(245, 239, 227, 0.8);
+            vertical-align: middle;
+        }
+
+        .id-cell {
+            font-size: 11px;
+            color: rgba(245, 239, 227, 0.3);
+            font-family: monospace;
+        }
+
+        .crop-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .crop-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sprout);
+            flex-shrink: 0;
+        }
+
+        .crop-text {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--cream);
+            text-transform: capitalize;
+        }
+
+        .conf-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .conf-mini-bar {
+            width: 48px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .conf-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--moss), var(--sprout));
+            border-radius: 4px;
+        }
+
+        .date-cell {
+            font-size: 12px;
+            color: rgba(245, 239, 227, 0.4);
+        }
+
+        .empty-state {
+            padding: 64px 24px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: rgba(245, 239, 227, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .empty-sub {
+            font-size: 13px;
+            color: rgba(245, 239, 227, 0.3);
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                padding: 16px 20px;
+            }
+
+            .main {
+                padding: 28px 20px 50px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .big-title {
+                font-size: 26px;
+            }
+
+            th,
+            td {
+                padding: 12px 16px;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
 
-<div class="container mt-5">
-    <h2 class="mb-4">Recommendation History</h2>
+<body>
 
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Crop</th>
-                <th>Confidence</th>
-                <th>Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in records %}
-            <tr>
-                <td>{{ row[0] }}</td>
-                <td>{{ row[8] }}</td>
-                <td>{{ row[9] }}%</td>
-                <td>{{ row[10] }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="topbar">
+        <a href="/" class="nav-logo">
+            <div class="nav-logo-icon">🌱</div>
+            <span class="nav-logo-text">CropSense</span>
+        </a>
+        <div class="topbar-right">
+            <span class="page-title">Recommendation History</span>
+            <a href="/" class="btn-back">← New Analysis</a>
+        </div>
+    </div>
 
-    <a href="/" class="btn btn-primary">Back</a>
-</div>
+    <div class="main">
 
+        <div class="page-header">
+            <div class="eyebrow">📊 Analytics</div>
+            <h1 class="big-title">Recommendation History</h1>
+        </div>
+
+        {% if records %}
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Total Analyses</div>
+                <div class="stat-value">{{ records | length }} <span>runs</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Latest Crop</div>
+                <div class="stat-value" style="font-size:20px; text-transform:capitalize;">{{ records[-1][8] }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Latest Confidence</div>
+                <div class="stat-value">{{ records[-1][9] }}<span>%</span></div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Recommended Crop</th>
+                        <th>Confidence</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records %}
+                    {% for row in records %}
+                    <tr class="rec-row" data-delay="{{ loop.index0 * 0.06 }}s">
+                        <td class="id-cell">#{{ row[0] }}</td>
+                        <td>
+                            <div class="crop-cell">
+                                <div class="crop-dot"></div>
+                                <span class="crop-text">{{ row[8] }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="conf-pill">
+                                <div class="conf-mini-bar">
+                                    <div class="conf-mini-fill" data-width="{{ row[9] }}%"></div>
+                                </div>
+                                {{ row[9] }}%
+                            </div>
+                        </td>
+                        <td class="date-cell">{{ row[10] }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-icon">🌱</div>
+                                <div class="empty-title">No analyses yet</div>
+                                <div class="empty-sub">Run your first crop recommendation to see it here</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        document.querySelectorAll('.rec-row').forEach(row => {
+            if (row.dataset.delay) row.style.animationDelay = row.dataset.delay;
+        });
+        document.querySelectorAll('.conf-mini-fill').forEach(fill => {
+            if (fill.dataset.width) fill.style.width = fill.dataset.width;
+        });
+    </script>
 </body>
+
 </html>

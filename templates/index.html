@@ -1,55 +1,549 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Crop Recommendation DSS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>CropSense — Smart Agriculture DSS</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --soil: #2c1a0e;
+            --bark: #3d2b1a;
+            --moss: #3a5a2e;
+            --leaf: #5a8a3e;
+            --sprout: #8ab84a;
+            --wheat: #d4a843;
+            --cream: #f5efe3;
+            --fog: #e8dfd0;
+            --mist: #f0ebe0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--soil);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated grain overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.4;
+        }
+
+        /* Hero section */
+        .hero {
+            position: relative;
+            height: 260px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 0 40px 32px;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(to bottom, rgba(44,26,14,0) 0%, rgba(44,26,14,0.85) 100%),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&q=80') center/cover;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-eyebrow {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--sprout);
+            margin-bottom: 8px;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--cream);
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .hero-sub {
+            font-size: 14px;
+            color: rgba(245,239,227,0.6);
+            font-weight: 300;
+        }
+
+        /* Nav bar */
+        .navbar {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            z-index: 10;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--cream);
+            text-decoration: none;
+        }
+
+        .nav-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--moss);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .nav-logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .nav-link {
+            color: rgba(245,239,227,0.7);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            padding: 8px 16px;
+            border: 1px solid rgba(245,239,227,0.2);
+            border-radius: 20px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(245,239,227,0.1);
+            color: var(--cream);
+        }
+
+        /* Main form area */
+        .main {
+            padding: 32px 40px 60px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--sprout);
+            margin-bottom: 20px;
+        }
+
+        /* Field groups */
+        .field-group {
+            margin-bottom: 36px;
+        }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .fields-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 18px 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .field-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--moss), var(--sprout));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .field-card:focus-within {
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(90,138,62,0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .field-card:focus-within::before {
+            opacity: 1;
+        }
+
+        .field-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .field-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .icon-n { background: rgba(58,90,46,0.5); }
+        .icon-p { background: rgba(90,60,30,0.5); }
+        .icon-k { background: rgba(60,50,90,0.5); }
+        .icon-temp { background: rgba(180,80,40,0.4); }
+        .icon-hum { background: rgba(40,90,140,0.4); }
+        .icon-ph { background: rgba(60,120,80,0.4); }
+        .icon-rain { background: rgba(50,100,160,0.4); }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(245,239,227,0.5);
+            letter-spacing: 0.5px;
+        }
+
+        .field-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--cream);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 22px;
+            font-weight: 300;
+            padding: 4px 0;
+            width: 100%;
+        }
+
+        .field-input::placeholder {
+            color: rgba(245,239,227,0.2);
+            font-size: 16px;
+        }
+
+        .field-unit {
+            font-size: 12px;
+            color: rgba(245,239,227,0.35);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        /* Chrome number input arrows removal */
+        .field-input::-webkit-outer-spin-button,
+        .field-input::-webkit-inner-spin-button { -webkit-appearance: none; appearance: none; }
+        .field-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+        /* Submit button */
+        .submit-area {
+            margin-top: 40px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--moss), var(--leaf));
+            color: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 500;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(58,90,46,0.4);
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(58,90,46,0.6);
+            background: linear-gradient(135deg, #4a7a3e, #6a9a4e);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.06);
+            color: rgba(245,239,227,0.7);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            padding: 16px 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--cream);
+        }
+
+        /* Divider label */
+        .divider-label {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .divider-label span {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(245,239,227,0.35);
+            white-space: nowrap;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+        }
+
+        /* Animate in */
+        .field-card {
+            animation: fadeUp 0.5s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .field-card:nth-child(1) { animation-delay: 0.05s; }
+        .field-card:nth-child(2) { animation-delay: 0.10s; }
+        .field-card:nth-child(3) { animation-delay: 0.15s; }
+
+        @media (max-width: 640px) {
+            .fields-grid, .fields-grid-2 { grid-template-columns: 1fr; }
+            .hero { padding: 0 20px 28px; }
+            .main { padding: 24px 20px 60px; }
+            .navbar { padding: 16px 20px; }
+            .hero-title { font-size: 30px; }
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Crop Selection Decision Support System</h2>
+<div class="hero">
+    <div class="hero-bg"></div>
+    <nav class="navbar">
+        <a href="/" class="nav-logo">
+            <div class="nav-logo-icon">🌱</div>
+            <span class="nav-logo-text">CropSense</span>
+        </a>
+        <a href="/dashboard" class="nav-link">View History →</a>
+    </nav>
+    <div class="hero-content">
+        <div class="hero-eyebrow">Smart Agriculture Decision Support</div>
+        <h1 class="hero-title">Crop Recommendation<br>System</h1>
+        <p class="hero-sub">Enter your soil and climate data below for an AI-powered recommendation</p>
+    </div>
+</div>
 
-    <form action="/predict" method="POST" class="card p-4 shadow">
+<div class="main">
+    <form action="/predict" method="POST">
 
-        <div class="row">
-            <div class="col-md-4 mb-3">
-                <label>Nitrogen</label>
-                <input type="number" step="any" name="N" class="form-control" required>
+        <!-- Soil Nutrients -->
+        <div class="field-group">
+            <div class="divider-label">
+                <span>Soil Nutrients</span>
+                <div class="divider-line"></div>
             </div>
+            <div class="fields-grid">
 
-            <div class="col-md-4 mb-3">
-                <label>Phosphorus</label>
-                <input type="number" step="any" name="P" class="form-control" required>
-            </div>
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-n">🌿</div>
+                        <div>
+                            <div class="field-label">Macronutrient</div>
+                            <div class="field-name">Nitrogen</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="N" class="field-input" placeholder="90" required>
+                        <span class="field-unit">mg/kg</span>
+                    </div>
+                </div>
 
-            <div class="col-md-4 mb-3">
-                <label>Potassium</label>
-                <input type="number" step="any" name="K" class="form-control" required>
-            </div>
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-p">🪨</div>
+                        <div>
+                            <div class="field-label">Macronutrient</div>
+                            <div class="field-name">Phosphorus</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="P" class="field-input" placeholder="42" required>
+                        <span class="field-unit">mg/kg</span>
+                    </div>
+                </div>
 
-            <div class="col-md-4 mb-3">
-                <label>Temperature</label>
-                <input type="number" step="any" name="temperature" class="form-control" required>
-            </div>
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-k">💎</div>
+                        <div>
+                            <div class="field-label">Macronutrient</div>
+                            <div class="field-name">Potassium</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="K" class="field-input" placeholder="43" required>
+                        <span class="field-unit">mg/kg</span>
+                    </div>
+                </div>
 
-            <div class="col-md-4 mb-3">
-                <label>Humidity</label>
-                <input type="number" step="any" name="humidity" class="form-control" required>
-            </div>
-
-            <div class="col-md-4 mb-3">
-                <label>pH</label>
-                <input type="number" step="any" name="ph" class="form-control" required>
-            </div>
-
-            <div class="col-md-4 mb-3">
-                <label>Rainfall</label>
-                <input type="number" step="any" name="rainfall" class="form-control" required>
             </div>
         </div>
 
-        <button type="submit" class="btn btn-success mt-3">Get Recommendation</button>
-        <a href="/dashboard" class="btn btn-secondary mt-3">View Dashboard</a>
+        <!-- Climate Conditions -->
+        <div class="field-group">
+            <div class="divider-label">
+                <span>Climate Conditions</span>
+                <div class="divider-line"></div>
+            </div>
+            <div class="fields-grid">
+
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-temp">🌡️</div>
+                        <div>
+                            <div class="field-label">Atmospheric</div>
+                            <div class="field-name">Temperature</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="temperature" class="field-input" placeholder="20.5" required>
+                        <span class="field-unit">°C</span>
+                    </div>
+                </div>
+
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-hum">💧</div>
+                        <div>
+                            <div class="field-label">Atmospheric</div>
+                            <div class="field-name">Humidity</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="humidity" class="field-input" placeholder="80" required>
+                        <span class="field-unit">%</span>
+                    </div>
+                </div>
+
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-rain">🌧️</div>
+                        <div>
+                            <div class="field-label">Annual</div>
+                            <div class="field-name">Rainfall</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="rainfall" class="field-input" placeholder="202" required>
+                        <span class="field-unit">mm</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Soil Properties -->
+        <div class="field-group">
+            <div class="divider-label">
+                <span>Soil Properties</span>
+                <div class="divider-line"></div>
+            </div>
+            <div class="fields-grid-2">
+
+                <div class="field-card">
+                    <div class="field-header">
+                        <div class="field-icon icon-ph">🧪</div>
+                        <div>
+                            <div class="field-label">Acidity</div>
+                            <div class="field-name">Soil pH</div>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <input type="number" step="any" name="ph" class="field-input" placeholder="6.5" required>
+                        <span class="field-unit">pH</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="submit-area">
+            <button type="submit" class="btn-primary">
+                <span>✦</span>
+                Get Crop Recommendation
+            </button>
+            <a href="/dashboard" class="btn-secondary">
+                📊 View History
+            </a>
+        </div>
 
     </form>
 </div>
